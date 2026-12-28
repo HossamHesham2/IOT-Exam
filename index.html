@@ -26,8 +26,124 @@ const norm=q=>q.t+q.q.toLowerCase().replace(/[^a-z0-9]/g,'')+q.o.join('|').toLow
 const uniq=a=>[...new Map(a.map(q=>[norm(q),q])).values()];
 const SETS=[['s1','Sheet 1','BankQ2',D.filter(q=>q.s===1)],['s2','Sheet 2','BankQ1',D.filter(q=>q.s===2)],['s3','Sheet 3','Midterm Bank',D.filter(q=>q.s===3)],['s4','Sheet 4','Final Exam Bank',D.filter(q=>q.s===4)],['all','All Combined','All sheets, duplicates removed',uniq(D)],['msq','Midterm MSQ','Multiple select questions',D.filter(q=>q.t==='msq')]];
 const TYPES={all:'All',mcq:'MCQ',tf:'True / False',def:'Definitions',msq:'MSQ'};
+function definitionFor(q){
+ const k=q.toLowerCase();
+ if(k.includes('sensor'))return 'A sensor is an input device that detects a physical condition, such as temperature, light, pressure, or motion, and converts it into a signal that a system can process.';
+ if(k.includes('actuator'))return 'An actuator is an output device that converts an electrical or control signal into a physical action, such as movement, switching, or opening a valve.';
+ if(k.includes('three-layer'))return 'The Three-Layer IoT Architecture consists of the Perception Layer, which senses the physical environment; the Network Layer, which transports data; and the Application Layer, which provides services to users.';
+ if(k.includes('edge computing'))return 'Edge Computing is a computing approach in which data is processed near the device or source that generates it, reducing latency and often reducing bandwidth use.';
+ if(k.includes('gateway'))return 'An IoT Gateway is an intermediate device or system that connects IoT devices to other networks or cloud platforms. It may translate protocols, aggregate and filter data, and perform local processing.';
+ if(k.includes('internet of things'))return 'The Internet of Things is a system of physical objects equipped with sensing, processing, and communication capabilities so they can collect, exchange, and act on data.';
+ return 'A concise explanation of the term should identify its purpose, main role, and how it interacts with other parts of an IoT system.';
+}
+
+/* Explanation notes are based on the concepts tested by each question. */
+const WHY=[
+ [/reference model/i,'A reference model is a high-level blueprint. It organizes the main IoT concepts, components, functions, and communication patterns without prescribing one specific implementation.'],
+ [/domain model/i,'The Domain Model identifies the important entities in the IoT environment and how they relate to one another. Data fields and data meaning belong to the Information Model.'],
+ [/information model|property names|data types|measurement units|timestamps/i,'The Information Model defines how information is structured and described, including attributes, data types, units, and relationships. This makes data from different devices easier to interpret consistently.'],
+ [/functional model|functional architecture/i,'The Functional Model describes what the system does and the functions or services it provides. It is not a map of where devices are physically installed.'],
+ [/deployment model/i,'The Deployment Model describes where system components run and how they are distributed across devices, gateways, edge infrastructure, and cloud resources.'],
+ [/operational model|provisioning|firmware updates/i,'Operational activities keep devices and services working throughout their lifecycle. They include provisioning, configuration, monitoring, maintenance, and firmware updates.'],
+ [/device-to-gateway|d2g/i,'In Device-to-Gateway communication, devices send data to an intermediate gateway. The gateway can connect local devices to wider networks or cloud services.'],
+ [/device-to-cloud|d2c/i,'Device-to-Cloud communication lets a device communicate directly with a cloud service using its own network connection; a separate gateway is not required in the path.'],
+ [/device-to-device|d2d/i,'Device-to-Device communication is a direct exchange between devices. It can take place locally and does not inherently require every message to pass through a cloud platform.'],
+ [/gateway-to-cloud/i,'In Gateway-to-Cloud communication, the gateway forwards information to cloud services and may aggregate, filter, or preprocess data from multiple local devices.'],
+ [/gateway/i,'An IoT gateway connects local IoT devices with other networks or platforms. Common gateway tasks include protocol translation, aggregation, filtering, security, and local processing.'],
+ [/sensor|sensing|perception layer/i,'Sensors detect physical conditions—such as temperature, humidity, motion, light, or pressure—and convert them into signals that a computing system can read.'],
+ [/actuator/i,'An actuator turns a control signal into a physical action, such as switching a relay, moving a motor, or operating a valve. Sensors measure; actuators act.'],
+ [/microcontroller|mcu|cpu|flash memory/i,'A microcontroller integrates a processor, memory, and input/output peripherals in one chip. The CPU executes instructions, while Flash commonly stores the program.'],
+ [/microprocessor/i,'A microprocessor is primarily the CPU on a chip and commonly depends on external memory and peripherals to build a complete system.'],
+ [/embedded system/i,'An embedded system is designed for a specific function within a larger product. It can work without Internet access; Internet connectivity is an additional capability, not a requirement.'],
+ [/arduino uno/i,'The traditional Arduino Uno R3 does not include built-in Wi-Fi. Network connectivity requires an additional module or a different board.'],
+ [/esp8266/i,'ESP8266 is a low-cost microcontroller platform with integrated Wi-Fi, which makes it useful for connected sensor and control projects.'],
+ [/esp32/i,'ESP32 combines microcontroller features with integrated wireless connectivity, typically Wi-Fi and Bluetooth/BLE depending on the variant. It also provides GPIO and common peripheral features.'],
+ [/raspberry pi/i,'Raspberry Pi is a single-board computer. Unlike a typical microcontroller board, it can run a full operating system such as Linux and execute general-purpose programs.'],
+ [/gpio|digital input|digital output/i,'GPIO pins are configurable general-purpose digital pins. An input reads an external logic level, while an output drives a logic level to control a connected circuit.'],
+ [/analog-to-digital|\badc\b|analog input/i,'An ADC samples an analog voltage and converts it into a digital number that the microcontroller can process.'],
+ [/pwm|duty cycle/i,'PWM rapidly switches a digital output between HIGH and LOW. Duty cycle is the fraction of each period spent HIGH; 50% means HIGH for half the period. It is not a continuously varying analog voltage.'],
+ [/pir/i,'A PIR sensor detects changes in infrared radiation, commonly caused by movement of warm objects. It detects motion; it does not measure exact distance.'],
+ [/ultrasonic/i,'An ultrasonic sensor emits high-frequency sound and estimates distance from the time taken for the reflected sound to return.'],
+ [/gyroscope|angular velocity/i,'A gyroscope measures angular velocity—how quickly an object rotates around an axis. An accelerometer measures linear acceleration instead.'],
+ [/humidity|dht22/i,'A humidity sensor measures moisture in the air. The DHT22 is a common digital sensor that reports both temperature and relative humidity.'],
+ [/relay|normally closed|normally open/i,'A relay is an electrically controlled switch. COM is connected to NC when the relay is not energized; energizing the coil changes the contact to NO.'],
+ [/lora|lorawan/i,'LoRa is the low-power long-range radio modulation technology. LoRaWAN is the networking protocol and system architecture that uses LoRa radios to connect end devices to a network.'],
+ [/scalability/i,'Scalability is the ability of a system to handle growth, such as supporting more devices, messages, users, or workloads without redesigning the whole system.'],
+ [/heterogeneity/i,'Heterogeneity means IoT devices can differ in hardware, operating systems, protocols, power needs, and processing capabilities. Interoperability helps these different devices work together.'],
+ [/three-layer|perception layer|network layer|application layer/i,'In the three-layer model, the Perception Layer senses the physical world, the Network Layer transports data, and the Application Layer provides services to users.'],
+ [/five-layer|business layer|processing layer|connectivity layer|device layer/i,'The five-layer model separates device interaction, connectivity, processing, applications, and business functions. The Business Layer handles policies, KPIs, processes, and decisions rather than raw sensing.'],
+ [/edge computing|edge-to-cloud/i,'Edge computing processes data close to where it is generated. This can reduce response latency and network traffic by sending only necessary data to the cloud.'],
+ [/rfid/i,'RFID uses radio-frequency tags and readers to identify or track tagged objects without requiring direct optical line of sight.'],
+ [/routing|network layer|packet forwarding/i,'Routing selects paths for packets between networks. Addressing identifies endpoints, while forwarding moves packets toward the selected next hop.'],
+ [/business layer|kpi|return on investment|roi/i,'The Business Layer connects technical operation to organizational goals. It deals with business processes, policies, key performance indicators, requirements, and return on investment.'],
+ [/mqtt|publisher|subscriber|broker|topic|qos|retained/i,'MQTT is a lightweight Publish/Subscribe messaging protocol. Publishers send messages to a broker under topics; the broker forwards them to matching subscribers. QoS controls delivery assurance, and retained messages store the latest value for future subscribers.'],
+ [/coap|confirmable/i,'CoAP is a lightweight Request/Response protocol designed for constrained devices and networks. Confirmable messages require acknowledgement, providing reliable message delivery at the CoAP layer.'],
+ [/ipv4|octet|subnet mask|\/24|private ipv4/i,'IPv4 addresses are 32 bits, divided into four 8-bit octets (0–255). A /24 prefix means the first 24 bits identify the network; 255.255.255.0 is its dotted-decimal mask. Private ranges are not routed directly across the public Internet.'],
+ [/ipv6|slaac|6lowpan/i,'IPv6 uses 128-bit addresses. SLAAC lets a host configure its address using router advertisements, while 6LoWPAN adapts IPv6 for low-power wireless personal-area networks.'],
+ [/wifi|zigbee|bluetooth|ethernet|cellular|connectivity/i,'Connectivity technologies provide the communication link between IoT devices and other systems. The best choice depends on range, power consumption, data rate, topology, and infrastructure.'],
+ [/data visualization|dashboard|monitoring/i,'Dashboards and data-visualization services present measurements and trends in a form people can interpret, helping users monitor system status and make decisions.'],
+ [/smart agriculture|irrigation/i,'Smart agriculture uses connected sensors and control systems to monitor conditions such as soil moisture and automate actions such as irrigation.']
+];
+function explanation(q){
+ if(q.d&&q.d.trim())return q.d;
+ const text=q.q+' '+(q.a||[]).map(k=>q.o[k]||'').join(' ');
+ const rule=WHY.find(([re])=>re.test(text));
+ const base=rule?rule[1]:'The correct choice matches the function or concept described in the question. Compare the role of this component with the other options: they represent different parts of an IoT system.';
+ if(q.t==='tf'&&q.a[0]===1){
+  const correction={
+   'The traditional Arduino Uno R3 includes built-in Wi-Fi connectivity.':'The traditional Uno R3 has no built-in Wi-Fi radio; an external communication module or a Wi-Fi-capable board is needed.',
+   'PWM always generates a true analog voltage at the microcontroller output.':'PWM is a digital signal that switches HIGH and LOW. A filtered PWM signal can approximate an analog level, but the raw pin output is not a true analog voltage.',
+   'A PIR motion sensor measures the exact distance between the sensor and a moving object.':'A PIR sensor detects changes in infrared radiation associated with motion; it does not calculate exact distance.',
+   'LoRa and LoRaWAN refer to exactly the same technology and have no technical differences.':'LoRa is the radio modulation technology; LoRaWAN defines the network protocol and architecture built around LoRa.',
+   'Private IPv4 addresses are directly routable over the public Internet.':'Private IPv4 ranges are not globally routed on the public Internet. They usually reach it through Network Address Translation (NAT).',
+   'Raspberry Pi GPIO pins can be connected directly to any 5V signal without considering voltage limitations.':'Most Raspberry Pi GPIO pins use 3.3V logic and are not 5V tolerant. A suitable level shifter or interface circuit is required.',
+   'An MQTT Publisher must know the IP address of every Subscriber before sending a message.':'Publishers send messages to a broker using a topic. The broker handles delivery to subscribers, so publishers do not need each subscriber address.',
+   'The Perception Layer is responsible for providing application services directly to end users.':'The Perception Layer interacts with the physical environment through sensors and actuators. User-facing services belong to the Application Layer.',
+   'The Network Layer is mainly responsible for presenting IoT services to end users.':'The Network Layer transports data and handles addressing and routing. User-facing monitoring and control belong to the Application Layer.',
+   'The Business Layer focuses exclusively on collecting raw sensor measurements.':'The Business Layer focuses on business processes, policies, KPIs, and decision-making; raw measurements are collected closer to the Device/Perception Layer.',
+   'Actuators collect environmental measurements, while sensors perform physical actions.':'The roles are reversed: sensors measure physical conditions, while actuators perform physical actions in response to control signals.',
+   'The Functional Model focuses on identifying the physical location of IoT components.':'The Functional Model describes system functions and interactions. The Deployment Model describes where components are placed.',
+   'A Domain Model describes the structure, meaning, and attributes of the information exchanged in an IoT system.':'The Domain Model describes entities and their relationships. The Information Model describes data structure, meaning, and attributes.',
+   'An IoT system consists only of sensors connected to the Internet.':'An IoT system can also include actuators, processing units, gateways, networks, cloud/edge services, storage, security, and applications.',
+   'A traditional embedded system must always be connected to the Internet to perform its intended function.':'An embedded system can perform its dedicated function locally without Internet access. Connectivity is not mandatory.',
+   'Every embedded system is necessarily an IoT device.':'An embedded system becomes part of IoT when it has suitable connectivity and participates in an Internet-connected system; many embedded systems work offline.',
+   'Every physical object is automatically considered an IoT device, even if it has no sensing, processing, or communication capabilities.':'An IoT device needs capabilities such as sensing or actuation, processing, and communication. A passive object alone is not an IoT device.',
+   'Wi-Fi and MQTT are exactly the same type of technology.':'Wi-Fi provides network connectivity at the link/network access level, while MQTT is an application-layer messaging protocol that can run over a network such as TCP/IP.',
+   'Heterogeneity means that all IoT devices must use identical hardware and operating systems.':'Heterogeneity means devices may use different hardware, operating systems, protocols, and capabilities.',
+   'IoT Architecture describes only the external physical design of an IoT device.':'IoT Architecture describes system components, layers, communication, software, data, and their relationships—not merely the device enclosure.',
+   'The Information Model focuses on the physical location of devices only and does not describe data attributes.':'The Information Model describes data structure, meaning, attributes, and relationships. Physical placement is covered by deployment-related views.'
+  };
+  if(correction[q.q])return correction[q.q];
+  return base+' The statement is false because it assigns this responsibility to the wrong component or describes the capability too broadly.';
+ }
+ if(q.t==='tf')return base;
+ const correct=(q.a||[]).map(k=>q.o[k]).join(', ');
+ return base+' Correct answer: '+correct+'.';
+}
+function rubricTerms(q){
+ const stop=new Set(['the','and','that','with','from','into','such','this','which','their','they','system','systems','that','for','can','may','are','is','an','a','of','to','in','on','by','or','as','its','it','used','use','based','data']);
+ return [...new Set((q.d||'').match(/[A-Za-z0-9-]{4,}/g)||[])].filter(w=>!stop.has(w.toLowerCase())).slice(0,7);
+}
+function rubric(q){
+ const terms=rubricTerms(q),answer=(q.text||'').toLowerCase();
+ if(!terms.length)return '';
+ const found=terms.filter(w=>answer.includes(w.toLowerCase()));
+ return '<div class="mt-3 rounded-xl border border-slate-700 p-3 text-xs"><b>Key-point self-check: '+found.length+'/'+terms.length+' matched</b><p class="text-slate-400 mt-1">'+terms.map(w=>(answer.includes(w.toLowerCase())?'✓ ':'○ ')+esc(w)).join(' · ')+'</p><p class="text-slate-500 mt-1">Use this as a study aid, not an automatic grade.</p></div>';
+}
+
 let best={};try{best=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(best))}catch(e){}};
+const SESSION_KEY='iot_quiz_session_v1';
+let suspended=null;
+try{suspended=JSON.parse(localStorage.getItem(SESSION_KEY)||'null')}catch(e){suspended=null}
+function persistSession(){
+ try{
+  if(!set||!pool.length){localStorage.removeItem(SESSION_KEY);return}
+  localStorage.setItem(SESSION_KEY,JSON.stringify({set:set[0],type,pool,recorded,updated:Date.now()}));
+ }catch(e){}
+}
+function clearSession(){suspended=null;try{localStorage.removeItem(SESSION_KEY)}catch(e){}}
+
 let set=null,type='all',pool=[],recorded={};
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 function prep(q,id){const c={...q,id,sel:[],done:false,ok:false};
@@ -36,33 +152,39 @@ const shown=()=>pool.filter(q=>type==='all'||q.t===type);
 const stats=()=>{const l=shown(),d=l.filter(q=>q.done),c=d.filter(q=>q.ok).length;return{n:l.length,d:d.length,c,w:d.length-c,p:l.length?Math.round(c/l.length*100):0}};
 const b=(label,act,cls='')=>`<button type="button" class="btn ${cls}" data-act="${act}">${label}</button>`;
 function lobby(){set=null;$('board').classList.add('hidden');$('nav').innerHTML='';$('sub').textContent='Select a question set to start';
- $('app').innerHTML=`<div class="card flex flex-wrap justify-between items-center gap-3"><h2 class="text-xl font-bold">Which set do you want to solve?</h2>${b('Clear score history','clear')}</div><div class="grid md:grid-cols-2 gap-4">`+SETS.map(([k,t,d,qs])=>{const r=best[k+':all'];return `<button type="button" data-act="open:${k}" class="card text-left hover:!border-cyan-400"><span class="tag">${qs.length} Questions</span><h3 class="text-lg font-bold mt-2">${t}</h3><p class="text-xs text-slate-400">${d}</p><p class="mt-3 pt-3 border-t border-slate-800 text-sm ${r?'text-emerald-400':'text-slate-500'}">${r?`Best: ${r.c}/${r.n} (${r.p}%) · Attempts: ${r.times}`:'Not solved yet'}</p></button>`}).join('')+'</div>';scrollTo(0,0)}
+ $('app').innerHTML=(suspended&&suspended.pool&&suspended.pool.some(q=>q.done||q.text||q.sel&&q.sel.length)?`<div class="card !border-cyan-500/40 mb-4 flex flex-wrap items-center justify-between gap-3"><div><b>Unfinished session found</b><p class="text-xs text-slate-400 mt-1">Your answers were saved automatically on this device.</p></div><div class="flex gap-2">${b('Resume session','resume','main')}${b('Discard','discard')}</div></div>`:'')+`<div class="card flex flex-wrap justify-between items-center gap-3"><h2 class="text-xl font-bold">Which set do you want to solve?</h2>${b('Clear score history','clear')}</div><div class="grid md:grid-cols-2 gap-4">`+SETS.map(([k,t,d,qs])=>{const r=best[k+':all'];return `<button type="button" data-act="open:${k}" class="card text-left hover:!border-cyan-400"><span class="tag">${qs.length} Questions</span><h3 class="text-lg font-bold mt-2">${t}</h3><p class="text-xs text-slate-400">${d}</p><p class="mt-3 pt-3 border-t border-slate-800 text-sm ${r?'text-emerald-400':'text-slate-500'}">${r?`Best: ${r.c}/${r.n} (${r.p}%) · Attempts: ${r.times}`:'Not solved yet'}</p></button>`}).join('')+'</div>';scrollTo(0,0)}
 function open(k){set=SETS.find(s=>s[0]===k);type='all';restart()}
-function restart(){pool=shuffle(set[3].slice()).map(prep);recorded={};$('modal').classList.add('hidden');render();scrollTo(0,0)}
+function restart(){clearSession();pool=shuffle(set[3].slice()).map(prep);recorded={};$('modal').classList.add('hidden');persistSession();render();scrollTo(0,0)}
 function score(){const s=stats();$('board').classList.remove('hidden');$('board').innerHTML=`<div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${[['Answered',s.d+' / '+s.n,'text-cyan-400'],['Correct',s.c,'text-emerald-400'],['Wrong',s.w,'text-rose-400'],['Score',s.p+'%','text-white']].map(x=>`<div class="rounded-xl bg-slate-900 border border-slate-800 px-3 py-1.5 flex justify-between text-sm"><span class="text-slate-400">${x[0]}</span><b class="${x[2]}">${x[1]}</b></div>`).join('')}</div><div class="h-2 mt-2 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-cyan-500 to-emerald-400" style="width:${s.n?s.d/s.n*100:0}%"></div></div>`}
 function card(q,n){const i=q.id;let h=`<article id="c${i}" class="card"><div class="flex gap-2 mb-3 items-center"><b class="text-xs text-slate-400">Q${n}</b><span class="tag">Sheet ${q.s}</span><span class="tag">${q.t==='tf'?'T / F':q.t==='def'?'Definition':q.t.toUpperCase()}</span></div><h3 class="font-semibold mb-3">${q.t==='def'?'Define: ':''}${esc(q.q)}</h3>`;
  if(q.t==='def'){h+=`<textarea id="t${i}" rows="3" aria-label="Your answer" placeholder="Write your definition" class="w-full rounded-xl bg-slate-950 border border-slate-700 p-3 text-sm">${esc(q.text||'')}</textarea>`;
-  h+=q.reveal?`<p class="mt-3 rounded-xl border border-emerald-500/40 p-3 text-sm">${esc(q.d)}</p>${q.done?'':`<div class="mt-3 flex gap-2">${b('I got it right','grade:'+i+':1')}${b('I got it wrong','grade:'+i+':0')}</div>`}`:`<div class="mt-3">${b('Show model answer','reveal:'+i,'main')}</div>`
+  h+=q.reveal?`<p class="mt-3 rounded-xl border border-emerald-500/40 p-3 text-sm">${esc(q.d)}</p>${rubric(q)}${q.done?'':`<div class="mt-3 flex gap-2">${b('I got it right','grade:'+i+':1')}${b('I got it wrong','grade:'+i+':0')}</div>`}`:`<div class="mt-3">${b('Show model answer','reveal:'+i,'main')}</div>`
  }else{h+=`<div class="grid gap-2 ${q.t==='tf'?'sm:grid-cols-2':''}">`+q.o.map((o,k)=>{const c=q.done?(q.a.includes(k)?'ok':q.sel.includes(k)?'no':'dim'):q.sel.includes(k)?'pick':'';return `<button type="button" class="opt ${c}" data-act="pick:${i}:${k}" ${q.done?'disabled':''}><b class="text-xs text-slate-400">${L[k]}.</b>${esc(o)}</button>`}).join('')+'</div>';
   if(q.t==='msq'&&!q.done)h+=`<div class="mt-3 flex justify-between items-center gap-2"><span class="text-xs text-amber-300">Select all correct answers</span>${b('Submit','submit:'+i,'main')}</div>`}
- if(q.done)h+=`<p class="mt-3 text-sm font-bold ${q.ok?'text-emerald-400':'text-rose-400'}">${q.ok?'✓ Correct!':'✗ Wrong!'+(q.t==='def'?'':' Answer: '+q.a.map(k=>L[k]).join(', '))}</p>`;
+ if(q.done){h+=`<p class="mt-3 text-sm font-bold ${q.ok?'text-emerald-400':'text-rose-400'}">${q.ok?'✓ Correct!':'✗ Wrong!'+(q.t==='def'?'':' Answer: '+q.a.map(k=>L[k]).join(', '))}</p>`;if(q.t!=='def')h+=`<div class="mt-3 rounded-xl border border-slate-700 p-3 text-sm"><b class="text-cyan-300">Why?</b><p class="text-slate-300 mt-1">${esc(explanation(q))}</p></div>`}
  return h+'</article>'}
-function render(){const types=Object.keys(TYPES).filter(t=>t==='all'||pool.some(q=>q.t===t));
+function render(){persistSession();const types=Object.keys(TYPES).filter(t=>t==='all'||pool.some(q=>q.t===t));
  $('nav').innerHTML=b('‹ Menu','menu')+b('Reset','ask');$('sub').textContent=`${set[1]}: ${set[2]}`;
  const r=best[set[0]+':'+type];
  $('app').innerHTML=`<div class="card flex flex-wrap justify-between items-center gap-3"><div><h2 class="font-bold">${set[1]}</h2><p class="text-xs text-slate-400">${r?`Previous best: ${r.c}/${r.n} (${r.p}%)`:'No previous best'}</p></div><div class="flex flex-wrap gap-2">${types.map(t=>b(TYPES[t],'type:'+t,t===type?'on':'')).join('')}</div></div>`+shown().map((q,n)=>card(q,n+1)).join('')+'<div id="sum"></div>';score();summary(false)}
-function summary(pop){const s=stats();if(!s.n||s.d<s.n)return;const k=set[0]+':'+type,old=best[k];
+function summary(pop){const s=stats();if(!s.n||s.d<s.n)return;clearSession();const k=set[0]+':'+type,old=best[k];
  if(!recorded[type]){recorded[type]=true;const top=!old||s.p>old.p;best[k]={...(top?{c:s.c,n:s.n,p:s.p}:old),times:(old?old.times:0)+1};save()}
- const r=best[k],html=`<p class="text-xs font-bold text-cyan-400 uppercase">Completed</p><p class="text-3xl font-extrabold my-2">${s.c} / ${s.n} (${s.p}%)</p><p class="text-sm text-emerald-400 mb-4">Best: ${r.c}/${r.n} (${r.p}%) · Attempts: ${r.times}</p><div class="flex flex-wrap gap-2">${b('Try again','retry','main')}${b('Choose another set','menu')}${pop?b('Review answers','close'):''}</div>`;
+ const r=best[k],html=`<p class="text-xs font-bold text-cyan-400 uppercase">Completed</p><p class="text-3xl font-extrabold my-2">${s.c} / ${s.n} (${s.p}%)</p><p class="text-sm text-emerald-400 mb-4">Best: ${r.c}/${r.n} (${r.p}%) · Attempts: ${r.times}</p><div class="flex flex-wrap gap-2">${b('Try again','retry','main')}${b('Choose another set','menu')}${pop?b('Review incorrect answers','review'):''}</div>`;
  $('sum').innerHTML=`<div class="card !border-cyan-500/40">${html.replace(b('Review answers','close'),'')}</div>`;
  if(pop){$('modal').innerHTML=`<div class="card w-full max-w-md">${html}</div>`;$('modal').classList.remove('hidden')}}
-function update(q){const n=shown().indexOf(q)+1;$('c'+q.id).outerHTML=card(q,n);score();if(q.done)summary(true)}
-document.addEventListener('input',e=>{if(e.target.id[0]==='t')pool.find(q=>'t'+q.id===e.target.id).text=e.target.value});
+function update(q){const n=shown().indexOf(q)+1;$('c'+q.id).outerHTML=card(q,n);score();persistSession();if(q.done)summary(true)}
+function reviewIncorrect(){
+ const wrong=shown().filter(q=>q.done&&!q.ok);
+ if(!wrong.length){$('modal').innerHTML='<div class="card w-full max-w-md"><b>No incorrect answers</b><p class="text-sm text-slate-400 mt-2">Great work — everything in this set was answered correctly.</p><div class="mt-4">'+b('Close','close')+'</div></div>';$('modal').classList.remove('hidden');return}
+ $('modal').innerHTML='<div class="card w-full max-w-2xl max-h-[85vh] overflow-y-auto"><div class="flex justify-between items-center gap-3 mb-3"><div><b>Review incorrect answers</b><p class="text-xs text-slate-400">'+wrong.length+' questions to revisit</p></div>'+b('Close','close')+'</div>'+wrong.map((q,n)=>'<div class="border-t border-slate-700 py-4"><p class="text-xs text-slate-500 mb-1">Question '+(n+1)+' · Sheet '+q.s+'</p><p class="font-semibold">'+esc(q.q)+'</p>'+(q.t==='def'?'<p class="text-sm text-rose-300 mt-2">Your answer: '+esc(q.text||'No answer')+'</p><p class="text-sm text-emerald-300 mt-1">Model answer: '+esc(q.d)+'</p>':'<p class="text-sm text-rose-300 mt-2">Your selection: '+(q.sel.length?q.sel.map(k=>esc(q.o[k])).join(', '):'No answer')+'</p><p class="text-sm text-emerald-300 mt-1">Correct answer: '+q.a.map(k=>esc(q.o[k])).join(', ')+'</p><p class="text-sm text-slate-300 mt-2">'+esc(explanation(q))+'</p>')+'</div>').join('')+'</div>';
+ $('modal').classList.remove('hidden');
+}
+document.addEventListener('input',e=>{if(e.target.id&&e.target.id[0]==='t'){const q=pool.find(q=>'t'+q.id===e.target.id);if(q){q.text=e.target.value;persistSession()}}});
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const[a,x,y]=el.dataset.act.split(':'),q=pool.find(q=>String(q.id)===x);
- if(a==='open')open(x);else if(a==='menu'){$('modal').classList.add('hidden');lobby()}else if(a==='retry')restart();else if(a==='close')$('modal').classList.add('hidden');
+ if(a==='open')open(x);else if(a==='resume'&&suspended){set=SETS.find(z=>z[0]===suspended.set);type=suspended.type||'all';pool=suspended.pool||[];recorded=suspended.recorded||{};render();scrollTo(0,0)}else if(a==='discard'){clearSession();lobby()}else if(a==='review'){reviewIncorrect()}else if(a==='menu'){$('modal').classList.add('hidden');lobby()}else if(a==='retry')restart();else if(a==='close')$('modal').classList.add('hidden');
  else if(a==='clear'){best={};save();lobby()}else if(a==='type'){type=x;render()}
  else if(a==='ask'){$('modal').innerHTML=`<div class="card max-w-sm"><h2 class="font-bold">Reset quiz?</h2><p class="text-sm text-slate-300 my-3">Current answers will be cleared. Best scores stay.</p><div class="flex gap-2">${b('Cancel','close')}${b('Yes, reset','retry','main')}</div></div>`;$('modal').classList.remove('hidden')}
- else if(a==='reveal'){q.reveal=true;update(q)}else if(a==='grade'){q.done=true;q.ok=y==='1';update(q)}
+ else if(a==='reveal'){if(!q.d||!q.d.trim())q.d=definitionFor(q.q);q.reveal=true;update(q)}else if(a==='grade'){q.done=true;q.ok=y==='1';update(q)}
  else if(a==='pick'&&!q.done){const k=+y;if(q.t==='msq')q.sel=q.sel.includes(k)?q.sel.filter(v=>v!==k):[...q.sel,k];else{q.sel=[k];q.done=true;q.ok=q.a.includes(k)}update(q)}
  else if(a==='submit'&&q.sel.length){q.done=true;q.ok=q.sel.length===q.a.length&&q.a.every(k=>q.sel.includes(k));update(q)}});
 lobby();
