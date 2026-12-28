@@ -123,7 +123,7 @@ function show(){
   if(done||S.mode==='exam'&&false)return;
   if(!multi)sel.clear();sel.has(k)?sel.delete(k):sel.add(k);
   bs.forEach((x,j)=>{x.classList.toggle('selected',sel.has(j));x.setAttribute('aria-pressed',String(sel.has(j)))});
-  if(S.mode==='practice'&&!multi){act.click()}else act.disabled=!sel.size;
+  if(S.mode==='practice'&&!multi){act.disabled=false;act.click()}else act.disabled=!sel.size;
  },'answer-option');b.append(el('span','option-letter','ABCDE'[k]||String(k+1)),el('span','option-copy',o));c.append(b);return b});
  if(S.mode==='exam'){act.textContent=multi?'Save selection & continue':'Save answer & continue';act.disabled=true;c.append(act)}
  else if(multi){act.textContent='Check answer';act.disabled=true;c.append(act)}
@@ -139,15 +139,15 @@ function end(){
  if(timer){clearInterval(timer);timer=null}
  if(S.mode==='exam'){
   const graded=res.filter(r=>r.q.t!=='def'),defs=res.filter(r=>r.q.t==='def'),g=graded.filter(r=>r.selected&&r.selected.length===r.q.a.length&&r.q.a.every(k=>r.selected.includes(k))).length,w=graded.length-g,c=el('div','card');
-  app.replaceChildren(el('h1',null,'نتيجة الامتحان'),c);c.append(el('div','score',`${g} / ${graded.length}`),el('p',null,`النسبة ${graded.length?Math.round(g/graded.length*100):0}% · Definitions for manual review: ${defs.length}`));
-  c.append(btn('امتحان جديد',home,'go'),btn('إعادة نفس الامتحان',()=>start(E.slice())));
-  E.forEach((q,k)=>{const a=res[k]||{q},d=el('div','card');d.append(el('h2','en',(q.t==='def'?'Define: ':'')+q.q));if(q.t==='def'){d.append(el('p','ar','إجابتك: '+(a.text||'لم تتم الإجابة')),el('p','good','الإجابة النموذجية: '+q.d))}else{const ok=a.selected&&a.selected.length===q.a.length&&q.a.every(x=>a.selected.includes(x));d.append(el('p',ok?'good':'bad',ok?'Correct answer':'Incorrect or unanswered'),el('p','good','Correct answer: '+q.a.map(x=>q.o[x]).join(' / ')))}app.append(d)});scrollTo(0,0);return;
+  app.replaceChildren(el('h1',null,'Exam results'),c);c.append(el('div','score',`${g} / ${graded.length}`),el('p',null,`Score: ${graded.length?Math.round(g/graded.length*100):0}% · Definitions for manual review: ${defs.length}`));
+  c.append(btn('New session',home,'primary-btn'),btn('Retake this session',()=>start(E.slice())));
+  E.forEach((q,k)=>{const a=res[k]||{q},d=el('div','card');d.append(el('h2','en',q.t==='def'?q.q.split(' – ')[0]:q.q));if(q.t==='def'){d.append(el('p',null,'Your answer: '+(a.text||'Not answered')),el('p','good','Model answer: '+q.d))}else{const ok=a.selected&&a.selected.length===q.a.length&&q.a.every(x=>a.selected.includes(x));d.append(el('p',ok?'good':'bad',ok?'Correct':'Incorrect or unanswered'),el('p','good','Correct answer: '+q.a.map(x=>q.o[x]).join(', ')),el('p',null,explain(q)))}app.append(d)});scrollTo(0,0);return;
  }
  const w=res.filter(r=>!r.ok).map(r=>r.q),g=E.length-w.length,c=el('div','card');
- app.replaceChildren(el('h1',null,'Results'),c);
- c.append(el('div','score',`${g} / ${E.length}`),el('p',null,`Your score ${Math.round(g/E.length*100)}%`));
- const r=el('div','row');if(w.length)r.append(btn(`أعد الأسئلة الغلط (${w.length})`,()=>start(mix(w.slice())),'go'));r.append(btn('امتحان جديد',home));c.append(r);
- w.forEach(q=>{const d=el('div','card en');d.append(el('div',null,q.q),el('div','good',q.t==='def'?q.d:q.a.map(k=>q.o[k]).join(', ')));app.append(d)});
+ app.replaceChildren(el('h1',null,'Your results'),c);
+ c.append(el('div','score',`${g} / ${E.length}`),el('p',null,`Your score: ${Math.round(g/E.length*100)}%`));
+ const r=el('div','row');if(w.length)r.append(btn(`Retry incorrect questions (${w.length})`,()=>start(mix(w.slice())),'primary-btn'));r.append(btn('New session',home));c.append(r);
+ w.forEach(q=>{const d=el('div','card en');d.append(el('div',null,q.q),el('div','good',q.t==='def'?q.d:q.a.map(k=>q.o[k]).join(', ')),el('p',null,explain(q)));app.append(d)});
  scrollTo(0,0);
 }
 home();
