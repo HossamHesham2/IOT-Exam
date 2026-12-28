@@ -129,11 +129,11 @@ function show(){
  else if(multi){act.textContent='Check answer';act.disabled=true;c.append(act)}
  else {act.textContent='Choose an answer';act.disabled=true;c.append(act)}
 }
-=>sel.has(k));bs.forEach((b,k)=>{b.classList.remove('sel');if(q.a.includes(k))b.classList.add('ok');else if(sel.has(k))b.classList.add('no')});act.textContent=i+1<E.length?'السؤال التالي':'شوف Results';act.disabled=false;act.dataset.graded='1';act.before(el('p',ok?'good':'bad',ok?'إجابة صح ✓':'إجابة غلط ✗ — Correct answer: '+q.a.map(k=>'ABCDEFGHIJ'[k]).join(', ')))},'go');let ok;
+=>sel.has(k));bs.forEach((b,k)=>{b.classList.remove('sel');if(q.a.includes(k))b.classList.add('ok');else if(sel.has(k))b.classList.add('no')});act.textContent=i+1<E.length?'Next question':'View results';act.disabled=false;act.dataset.graded='1';act.before(el('p',ok?'good':'bad',ok?'Correct ✓':'Incorrect ✗ — Correct answer: '+q.a.map(k=>'ABCDEFGHIJ'[k]).join(', ')))},'go');let ok;
  const bs=q.o.map((o,k)=>{const b=btn('',()=>{if(done)return;if(!multi)sel.clear();sel.has(k)?sel.delete(k):sel.add(k);bs.forEach((x,j)=>{x.classList.toggle('sel',sel.has(j));x.setAttribute('aria-pressed',sel.has(j))});if(S.mode==='practice'&&!multi){act.disabled=false;act.click()}else act.disabled=!sel.size},'opt');b.append(el('span','b','ABCDEFGHIJ'[k]),el('span',null,o));c.append(b);return b});
- if(S.mode==='exam'){act.textContent=multi?'حفظ الإجابة والانتقال':'التالي';act.disabled=true;c.append(act)}
- else if(multi){act.textContent='صحح الإجابة';act.disabled=true;c.append(act)}
- else {act.textContent='التالي';act.disabled=true;c.append(act)}
+ if(S.mode==='exam'){act.textContent=multi?'Save answer & continue':'Continue';act.disabled=true;c.append(act)}
+ else if(multi){act.textContent='Check answer';act.disabled=true;c.append(act)}
+ else {act.textContent='Continue';act.disabled=true;c.append(act)}
 }
 function end(){
  if(timer){clearInterval(timer);timer=null}
